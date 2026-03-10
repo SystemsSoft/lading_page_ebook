@@ -4,14 +4,22 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 String _resolveWebInitialRoute() {
+  final baseQuery = Uri.base.queryParameters;
+
   final fragment = Uri.base.fragment;
   if (fragment.isNotEmpty) {
     final fragmentUri = Uri.parse(fragment.startsWith('/') ? fragment : '/$fragment');
     final fragmentPath = fragmentUri.path.isEmpty ? '/' : fragmentUri.path;
+
+    final mergedQuery = <String, String>{
+      ...baseQuery,
+      ...fragmentUri.queryParameters,
+    };
+
     if (fragmentPath != '/') {
       return Uri(
         path: fragmentPath,
-        queryParameters: fragmentUri.queryParameters.isEmpty ? null : fragmentUri.queryParameters,
+        queryParameters: mergedQuery.isEmpty ? null : mergedQuery,
       ).toString();
     }
   }
@@ -19,7 +27,7 @@ String _resolveWebInitialRoute() {
   final path = Uri.base.path.isEmpty ? '/' : Uri.base.path;
   return Uri(
     path: path,
-    queryParameters: Uri.base.queryParameters.isEmpty ? null : Uri.base.queryParameters,
+    queryParameters: baseQuery.isEmpty ? null : baseQuery,
   ).toString();
 }
 
@@ -201,8 +209,10 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
     _slideController.forward();
     _scaleController.forward();
 
-    // Captura session_id vindo da rota de retorno do Stripe e verifica no backend.
-    sessionId = widget.initialSessionId ?? Uri.base.queryParameters['session_id'];
+    // Suporta retorno da Stripe em ambos os formatos:
+    // ?session_id=...#/download e #/download?session_id=...
+    final fragmentSessionId = Uri.tryParse(Uri.base.fragment)?.queryParameters['session_id'];
+    sessionId = widget.initialSessionId ?? Uri.base.queryParameters['session_id'] ?? fragmentSessionId;
     if (sessionId != null && sessionId!.isNotEmpty) {
       checkPaymentStatus();
     }
