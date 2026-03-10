@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:html' as html;
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 void main() {
   runApp(const EbookLandingPage());
@@ -35,6 +37,26 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
   late final AnimationController _fadeController;
   late final AnimationController _slideController;
   late final AnimationController _scaleController;
+
+  bool paymentSuccess = false;
+  String? sessionId;
+
+  // Simula um webhook local para testes
+
+  Future<void> checkPaymentStatus() async {
+    final response = await http.get(
+      Uri.parse('https://estrelasdeleiria.pt/ebook-status?session_id=${sessionId ?? 'test_session_id'}'),
+    );
+    if (response.statusCode == 200 && response.body == 'success') {
+      setState(() {
+        paymentSuccess = true;
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Pagamento ainda não aprovado. Tente novamente em alguns segundos.')),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -177,6 +199,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
                 const SizedBox(height: 40),
                 // Rodapé
                 _buildFooter(size),
+                _buildPaymentButton(size),
               ],
             ),
           ),
@@ -231,7 +254,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.amber.shade700.withOpacity(0.15),
+        color: Color.fromARGB(38, 255, 179, 0), // 0.15*255=38
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.amber.shade700, width: 1.5),
       ),
@@ -332,6 +355,57 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildPaymentButton(Size size) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: paymentSuccess
+        ? ElevatedButton.icon(
+            icon: const Icon(Icons.download, color: Colors.black),
+            label: const Text('Baixar Ebook', style: TextStyle(color: Colors.black)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.amber.shade700,
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+              textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              elevation: 8,
+            ),
+            onPressed: () {
+              html.window.open('https://ebook-poder-decisao.s3.sa-east-1.amazonaws.com/Instagram+do+Zero.pdf', '_blank');
+            },
+          )
+        : Column(
+            children: [
+              ElevatedButton.icon(
+                icon: const Icon(Icons.payment, color: Colors.black),
+                label: const Text('Comprar com Stripe', style: TextStyle(color: Colors.black)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.amber.shade700,
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  elevation: 8,
+                ),
+                onPressed: () {
+                  // Abre o Stripe na mesma aba
+                  html.window.location.href = 'https://buy.stripe.com/test_3cI3cobyy4Fodoo2N64Ni00';
+                  sessionId = 'test_session_id'; // Simulação, use o session_id real
+                },
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: checkPaymentStatus,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                ),
+                child: const Text('Verificar pagamento', style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          ),
     );
   }
 }
