@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'dart:html' as html;
-import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 void main() {
@@ -39,22 +38,49 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
   late final AnimationController _scaleController;
 
   bool paymentSuccess = false;
+  bool isCheckingPayment = false;
   String? sessionId;
 
-  // Simula um webhook local para testes
-
   Future<void> checkPaymentStatus() async {
-    final response = await http.get(
-      Uri.parse('https://estrelasdeleiria.pt/ebook-status?session_id=${sessionId ?? 'test_session_id'}'),
-    );
-    if (response.statusCode == 200 && response.body == 'success') {
-      setState(() {
-        paymentSuccess = true;
-      });
-    } else {
+    if (sessionId == null || sessionId!.isEmpty) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Pagamento ainda não aprovado. Tente novamente em alguns segundos.')),
+        const SnackBar(content: Text('Sessao de pagamento nao encontrada no retorno do Stripe.')),
       );
+      return;
+    }
+
+    setState(() {
+      isCheckingPayment = true;
+    });
+
+    try {
+      final response = await http.get(
+        Uri.parse('https://estrelasdeleiria.pt/ebook-status?session_id=$sessionId'),
+      );
+
+      if (!mounted) return;
+
+      if (response.statusCode == 200 && response.body.trim() == 'success') {
+        setState(() {
+          paymentSuccess = true;
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Pagamento ainda nao aprovado. Tente novamente em alguns segundos.')),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Falha ao consultar pagamento. Verifique sua conexao.')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isCheckingPayment = false;
+        });
+      }
     }
   }
 
@@ -67,6 +93,12 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
     _fadeController.forward();
     _slideController.forward();
     _scaleController.forward();
+
+    // Captura o session_id na volta do Stripe e ja verifica o pagamento.
+    sessionId = Uri.base.queryParameters['session_id'];
+    if (sessionId != null && sessionId!.isNotEmpty) {
+      checkPaymentStatus();
+    }
   }
 
   @override
@@ -389,20 +421,23 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
                   elevation: 8,
                 ),
                 onPressed: () {
-                  // Abre o Stripe na mesma aba
+                  // Abre o Stripe na mesma aba.
+                  // Configure no Stripe o retorno para esta pagina com ?session_id={CHECKOUT_SESSION_ID}
                   html.window.location.href = 'https://buy.stripe.com/test_3cI3cobyy4Fodoo2N64Ni00';
-                  sessionId = 'test_session_id'; // Simulação, use o session_id real
                 },
               ),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: checkPaymentStatus,
+                onPressed: isCheckingPayment ? null : checkPaymentStatus,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                 ),
-                child: const Text('Verificar pagamento', style: TextStyle(color: Colors.white)),
+                child: Text(
+                  isCheckingPayment ? 'Verificando pagamento...' : 'Verificar pagamento',
+                  style: const TextStyle(color: Colors.white),
+                ),
               ),
             ],
           ),
