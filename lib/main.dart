@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:html' as html;
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 String _resolveWebInitialRoute() {
@@ -86,6 +87,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
 
   bool paymentSuccess = false;
   bool isCheckingPayment = false;
+  bool isCreatingCheckout = false;
   String? sessionId;
 
   Future<void> checkPaymentStatus() async {
@@ -126,6 +128,64 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
       if (mounted) {
         setState(() {
           isCheckingPayment = false;
+        });
+      }
+    }
+  }
+
+  Future<void> startCheckout() async {
+    if (isCreatingCheckout) return;
+
+    setState(() {
+      isCreatingCheckout = true;
+    });
+
+    try {
+      final response = await http.post(
+        Uri.parse('https://athennaserver-5c57d33a2f13.herokuapp.com/create-checkout-session'),
+      );
+
+      if (!mounted) return;
+
+      if (response.statusCode != 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Falha ao iniciar checkout. Tente novamente.')),
+        );
+        return;
+      }
+
+      final dynamic decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Resposta invalida do servidor de checkout.')),
+        );
+        return;
+      }
+
+      final checkoutUrl = decoded['checkout_url']?.toString();
+      final createdSessionId = decoded['session_id']?.toString();
+
+      if (createdSessionId != null && createdSessionId.isNotEmpty) {
+        sessionId = createdSessionId;
+      }
+
+      if (checkoutUrl == null || checkoutUrl.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Checkout URL nao retornada pelo servidor.')),
+        );
+        return;
+      }
+
+      html.window.location.href = checkoutUrl;
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Erro de conexao ao iniciar checkout.')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isCreatingCheckout = false;
         });
       }
     }
@@ -249,10 +309,8 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
                       ),
                       elevation: 8,
                     ),
-                    onPressed: () {
-                      // TODO: Adicionar ação de compra/download
-                    },
-                    child: const Text('QUERO O EBOOK AGORA!'),
+                    onPressed: isCreatingCheckout ? null : startCheckout,
+                    child: Text(isCreatingCheckout ? 'INICIANDO CHECKOUT...' : 'QUERO O EBOOK AGORA!'),
                   ),
                 ),
                 const SizedBox(height: 32),
@@ -468,7 +526,10 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
             children: [
               ElevatedButton.icon(
                 icon: const Icon(Icons.payment, color: Colors.black),
-                label: const Text('Comprar com Stripe', style: TextStyle(color: Colors.black)),
+                label: Text(
+                  isCreatingCheckout ? 'Iniciando checkout...' : 'Comprar com Stripe',
+                  style: const TextStyle(color: Colors.black),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.amber.shade700,
                   padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -476,15 +537,13 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                   elevation: 8,
                 ),
-                onPressed: () {
-                  // Abre o Stripe na mesma aba.
-                  // Configure no Stripe o retorno para: #/download?session_id={CHECKOUT_SESSION_ID}
-                  html.window.location.href = 'https://buy.stripe.com/test_3cI3cobyy4Fodoo2N64Ni00';
-                },
+                onPressed: isCreatingCheckout ? null : startCheckout,
               ),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: isCheckingPayment ? null : checkPaymentStatus,
+                onPressed: (isCheckingPayment || sessionId == null || sessionId!.isEmpty)
+                    ? null
+                    : checkPaymentStatus,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
