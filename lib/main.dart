@@ -47,17 +47,18 @@ class EbookLandingPage extends StatelessWidget {
         final uri = Uri.parse(settings.name ?? '/');
 
         if (uri.path == '/download') {
-          final paymentFlag = uri.queryParameters['pagamento'] == 'ok';
           return MaterialPageRoute(
             builder: (_) => LandingPageContent(
-              forceUnlocked: paymentFlag,
+              initialSessionId: uri.queryParameters['session_id'],
               openedFromDownloadRoute: true,
             ),
           );
         }
 
         return MaterialPageRoute(
-          builder: (_) => const LandingPageContent(),
+          builder: (_) => LandingPageContent(
+            initialSessionId: uri.queryParameters['session_id'],
+          ),
         );
       },
     );
@@ -67,11 +68,11 @@ class EbookLandingPage extends StatelessWidget {
 class LandingPageContent extends StatefulWidget {
   const LandingPageContent({
     super.key,
-    this.forceUnlocked = false,
+    this.initialSessionId,
     this.openedFromDownloadRoute = false,
   });
 
-  final bool forceUnlocked;
+  final String? initialSessionId;
   final bool openedFromDownloadRoute;
 
   @override
@@ -140,19 +141,17 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
     _slideController.forward();
     _scaleController.forward();
 
-    paymentSuccess = widget.forceUnlocked;
-
-    // Captura o session_id na volta do Stripe e ja verifica o pagamento.
-    sessionId = Uri.base.queryParameters['session_id'];
+    // Captura session_id vindo da rota de retorno do Stripe e verifica no backend.
+    sessionId = widget.initialSessionId ?? Uri.base.queryParameters['session_id'];
     if (sessionId != null && sessionId!.isNotEmpty) {
       checkPaymentStatus();
     }
 
-    if (widget.openedFromDownloadRoute && !widget.forceUnlocked) {
+    if (widget.openedFromDownloadRoute && (sessionId == null || sessionId!.isEmpty)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pagamento nao encontrado. Finalize a compra para liberar o download.')),
+          const SnackBar(content: Text('Retorno sem session_id. Finalize a compra para liberar o download.')),
         );
       });
     }
@@ -479,7 +478,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
                 ),
                 onPressed: () {
                   // Abre o Stripe na mesma aba.
-                  // Configure no Stripe o retorno para esta pagina com #/download?pagamento=ok
+                  // Configure no Stripe o retorno para: #/download?session_id={CHECKOUT_SESSION_ID}
                   html.window.location.href = 'https://buy.stripe.com/test_3cI3cobyy4Fodoo2N64Ni00';
                 },
               ),
