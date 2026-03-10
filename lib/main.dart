@@ -2,6 +2,26 @@ import 'package:flutter/material.dart';
 import 'dart:html' as html;
 import 'package:http/http.dart' as http;
 
+String _resolveWebInitialRoute() {
+  final fragment = Uri.base.fragment;
+  if (fragment.isNotEmpty) {
+    final fragmentUri = Uri.parse(fragment.startsWith('/') ? fragment : '/$fragment');
+    final fragmentPath = fragmentUri.path.isEmpty ? '/' : fragmentUri.path;
+    if (fragmentPath != '/') {
+      return Uri(
+        path: fragmentPath,
+        queryParameters: fragmentUri.queryParameters.isEmpty ? null : fragmentUri.queryParameters,
+      ).toString();
+    }
+  }
+
+  final path = Uri.base.path.isEmpty ? '/' : Uri.base.path;
+  return Uri(
+    path: path,
+    queryParameters: Uri.base.queryParameters.isEmpty ? null : Uri.base.queryParameters,
+  ).toString();
+}
+
 void main() {
   runApp(const EbookLandingPage());
 }
@@ -11,6 +31,8 @@ class EbookLandingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final initialRoute = _resolveWebInitialRoute();
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
@@ -20,13 +42,37 @@ class EbookLandingPage extends StatelessWidget {
           fontFamily: 'Montserrat',
         ),
       ),
-      home: const LandingPageContent(),
+      initialRoute: initialRoute,
+      onGenerateRoute: (settings) {
+        final uri = Uri.parse(settings.name ?? '/');
+
+        if (uri.path == '/download') {
+          final paymentFlag = uri.queryParameters['pagamento'] == 'ok';
+          return MaterialPageRoute(
+            builder: (_) => LandingPageContent(
+              forceUnlocked: paymentFlag,
+              openedFromDownloadRoute: true,
+            ),
+          );
+        }
+
+        return MaterialPageRoute(
+          builder: (_) => const LandingPageContent(),
+        );
+      },
     );
   }
 }
 
 class LandingPageContent extends StatefulWidget {
-  const LandingPageContent({super.key});
+  const LandingPageContent({
+    super.key,
+    this.forceUnlocked = false,
+    this.openedFromDownloadRoute = false,
+  });
+
+  final bool forceUnlocked;
+  final bool openedFromDownloadRoute;
 
   @override
   State<LandingPageContent> createState() => _LandingPageContentState();
@@ -56,7 +102,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
 
     try {
       final response = await http.get(
-        Uri.parse('https://estrelasdeleiria.pt/ebook-status?session_id=$sessionId'),
+        Uri.parse('https://athennaserver-5c57d33a2f13.herokuapp.com/ebook-status?session_id=$sessionId'),
       );
 
       if (!mounted) return;
@@ -94,10 +140,21 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
     _slideController.forward();
     _scaleController.forward();
 
+    paymentSuccess = widget.forceUnlocked;
+
     // Captura o session_id na volta do Stripe e ja verifica o pagamento.
     sessionId = Uri.base.queryParameters['session_id'];
     if (sessionId != null && sessionId!.isNotEmpty) {
       checkPaymentStatus();
+    }
+
+    if (widget.openedFromDownloadRoute && !widget.forceUnlocked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Pagamento nao encontrado. Finalize a compra para liberar o download.')),
+        );
+      });
     }
   }
 
@@ -422,7 +479,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
                 ),
                 onPressed: () {
                   // Abre o Stripe na mesma aba.
-                  // Configure no Stripe o retorno para esta pagina com ?session_id={CHECKOUT_SESSION_ID}
+                  // Configure no Stripe o retorno para esta pagina com #/download?pagamento=ok
                   html.window.location.href = 'https://buy.stripe.com/test_3cI3cobyy4Fodoo2N64Ni00';
                 },
               ),
