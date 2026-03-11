@@ -155,7 +155,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
 
   void startCheckout() {
     html.window.location.href =
-        'https://buy.stripe.com/5kQ9AMbqecckdFl9Fh7wA00';
+        'https://buy.stripe.com/test_5kQ9AMbqecckdFl9Fh7wA00';
   }
 
   @override
