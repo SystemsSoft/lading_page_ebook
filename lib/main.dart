@@ -402,7 +402,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
       },
       {
         'q': 'Recebo o ebook imediatamente?',
-        'a': 'Sim, após a compra você recebe o ebook por e-mail.'
+        'a': 'Sim, após a compra você será redirecionado para a página de download.'
       },
       {
         'q': 'Preciso ter muitos seguidores?',
@@ -484,7 +484,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
           ElevatedButton.icon(
             icon: const Icon(Icons.payment, color: Colors.black),
             label: const Text(
-              'Comprar com Stripe',
+              'QUERO MEU EBOOK AGORA!',
               style: TextStyle(color: Colors.black),
             ),
             style: ElevatedButton.styleFrom(
@@ -495,21 +495,6 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
               elevation: 8,
             ),
             onPressed: startCheckout,
-          ),
-          const SizedBox(height: 12),
-          ElevatedButton(
-            onPressed: (isCheckingPayment || sessionId == null || sessionId!.isEmpty)
-                ? null
-                : checkPaymentStatus,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-            ),
-            child: Text(
-              isCheckingPayment ? 'Verificando pagamento...' : 'Verificar pagamento',
-              style: const TextStyle(color: Colors.white),
-            ),
           ),
         ],
       ),
