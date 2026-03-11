@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:html' as html;
 import 'package:http/http.dart' as http;
+import 'package:lading_page_ebook/screens/payment_success_screen.dart';
 
 String _resolveWebInitialRoute() {
   final baseQuery = Uri.base.queryParameters;
@@ -117,9 +118,10 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
       if (!mounted) return;
 
       if (response.statusCode == 200 && response.body.trim() == 'success') {
-        setState(() {
-          paymentSuccess = true;
-        });
+        if (!mounted) return;
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => PaymentSuccessScreen()),
+        );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Pagamento ainda nao aprovado. Tente novamente em alguns segundos.')),
