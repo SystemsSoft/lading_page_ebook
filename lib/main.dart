@@ -3,6 +3,8 @@ import 'dart:html' as html;
 import 'package:http/http.dart' as http;
 import 'package:lading_page_ebook/screens/payment_success_screen.dart';
 
+const String _paymentSuccessRoute = '/payment-success';
+
 String _resolveWebInitialRoute() {
   final baseQuery = Uri.base.queryParameters;
 
@@ -55,12 +57,20 @@ class EbookLandingPage extends StatelessWidget {
       onGenerateRoute: (settings) {
         final uri = Uri.parse(settings.name ?? '/');
 
+        if (uri.path == _paymentSuccessRoute) {
+          return MaterialPageRoute(
+            builder: (_) => const PaymentSuccessScreen(),
+            settings: settings,
+          );
+        }
+
         if (uri.path == '/download') {
           return MaterialPageRoute(
             builder: (_) => LandingPageContent(
               initialSessionId: uri.queryParameters['session_id'],
               openedFromDownloadRoute: true,
             ),
+            settings: settings,
           );
         }
 
@@ -68,6 +78,7 @@ class EbookLandingPage extends StatelessWidget {
           builder: (_) => LandingPageContent(
             initialSessionId: uri.queryParameters['session_id'],
           ),
+          settings: settings,
         );
       },
     );
@@ -93,9 +104,13 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
   late final AnimationController _slideController;
   late final AnimationController _scaleController;
 
-  bool paymentSuccess = false;
   bool isCheckingPayment = false;
   String? sessionId;
+
+  void _openPaymentSuccessScreen() {
+    if (!mounted) return;
+    Navigator.of(context).pushReplacementNamed(_paymentSuccessRoute);
+  }
 
   Future<void> checkPaymentStatus() async {
     if (sessionId == null || sessionId!.isEmpty) {
@@ -118,10 +133,7 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
       if (!mounted) return;
 
       if (response.statusCode == 200 && response.body.trim() == 'success') {
-        if (!mounted) return;
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => PaymentSuccessScreen()),
-        );
+        _openPaymentSuccessScreen();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Pagamento ainda nao aprovado. Tente novamente em alguns segundos.')),
@@ -161,7 +173,10 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
     final fragmentSessionId = Uri.tryParse(Uri.base.fragment)?.queryParameters['session_id'];
     sessionId = widget.initialSessionId ?? Uri.base.queryParameters['session_id'] ?? fragmentSessionId;
     if (sessionId != null && sessionId!.isNotEmpty) {
-      checkPaymentStatus();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        checkPaymentStatus();
+      });
     }
 
     if (widget.openedFromDownloadRoute && (sessionId == null || sessionId!.isEmpty)) {
@@ -464,10 +479,14 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
   Widget _buildPaymentButton(Size size) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
-      child: paymentSuccess
-        ? ElevatedButton.icon(
-            icon: const Icon(Icons.download, color: Colors.black),
-            label: const Text('Baixar Ebook', style: TextStyle(color: Colors.black)),
+      child: Column(
+        children: [
+          ElevatedButton.icon(
+            icon: const Icon(Icons.payment, color: Colors.black),
+            label: const Text(
+              'Comprar com Stripe',
+              style: TextStyle(color: Colors.black),
+            ),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.amber.shade700,
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -475,44 +494,25 @@ class _LandingPageContentState extends State<LandingPageContent> with TickerProv
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
               elevation: 8,
             ),
-            onPressed: () {
-              html.window.open('https://ebook-poder-decisao.s3.sa-east-1.amazonaws.com/Instagram+do+Zero.pdf', '_blank');
-            },
-          )
-        : Column(
-            children: [
-              ElevatedButton.icon(
-                icon: const Icon(Icons.payment, color: Colors.black),
-                label: const Text(
-                  'Comprar com Stripe',
-                  style: TextStyle(color: Colors.black),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.amber.shade700,
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  elevation: 8,
-                ),
-                onPressed: startCheckout,
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: (isCheckingPayment || sessionId == null || sessionId!.isEmpty)
-                    ? null
-                    : checkPaymentStatus,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                ),
-                child: Text(
-                  isCheckingPayment ? 'Verificando pagamento...' : 'Verificar pagamento',
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ),
-            ],
+            onPressed: startCheckout,
           ),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: (isCheckingPayment || sessionId == null || sessionId!.isEmpty)
+                ? null
+                : checkPaymentStatus,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            ),
+            child: Text(
+              isCheckingPayment ? 'Verificando pagamento...' : 'Verificar pagamento',
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
