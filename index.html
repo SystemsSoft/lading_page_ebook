@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>450 Parcerias no Instagram — Rafael Melo</title>
+  <meta name="description" content="O método que usei para transformar uma página em uma máquina de parcerias e faturamento. Ebook de Rafael Melo.">
+  <meta name="theme-color" content="#0a0a18">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="450 Parcerias no Instagram — Rafael Melo">
+  <meta property="og:description" content="O método que usei para transformar uma página em uma máquina de parcerias e faturamento.">
+  <meta property="og:image" content="assets/images/ebook_capa.jpeg">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="manifest" href="manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Fundo animado -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg__blob bg__blob--1"></div>
+    <div class="bg__blob bg__blob--2"></div>
+    <div class="bg__blob bg__blob--3"></div>
+    <div class="bg__grid"></div>
+    <canvas class="bg__embers" id="embers"></canvas>
+    <div class="bg__grain"></div>
+  </div>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <!-- ================= LANDING ================= -->
+  <div class="view" data-view="landing">
+    <header class="nav" id="nav">
+      <a class="nav__brand" href="#topo">
+        <span class="nav__logo">RM</span>
+        <span>Rafael Melo</span>
+      </a>
+      <button class="btn btn--sm btn--gold js-checkout" type="button">
+        <span>Quero o ebook</span>
+      </button>
+    </header>
+
+    <main id="topo">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero__text">
+          <span class="pill reveal" style="--d:0">
+            <span class="pill__dot"></span> Ebook • Método validado na prática
+          </span>
+
+          <h1 class="hero__title" aria-label="450 parcerias no Instagram">
+            <span class="line"><span class="word" style="--i:0"><span class="counter" data-count="450">0</span></span> <span class="word gradient-text" style="--i:1">parcerias</span></span>
+            <span class="line"><span class="word" style="--i:2">no</span> <span class="word ig-text" style="--i:3">Instagram</span></span>
+          </h1>
+
+          <p class="hero__lead reveal" style="--d:3">
+            O método que usei para transformar uma página em uma
+            <strong>máquina de parcerias e faturamento</strong>.
+          </p>
+
+          <div class="hero__cta reveal" style="--d:4">
+            <button class="btn btn--gold btn--lg js-checkout magnetic" type="button">
+              <span>Quero o ebook agora!</span>
+              <svg class="btn__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <div class="hero__meta">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              Compra segura via Stripe • Acesso imediato
+            </div>
+          </div>
+
+          <div class="hero__author reveal" style="--d:5">
+            <span class="hero__author-label">por</span>
+            <span class="hero__author-name">Rafael Melo</span>
+          </div>
+        </div>
+
+        <div class="hero__visual reveal" style="--d:2">
+          <div class="book" id="book">
+            <div class="book__glow"></div>
+            <div class="book__ring"></div>
+            <div class="book__card">
+              <img src="assets/images/ebook_capa.jpeg" alt="Capa do ebook 450 Parcerias no Instagram, de Rafael Melo" width="1024" height="1536">
+              <span class="book__shine"></span>
+            </div>
+            <div class="float-chip float-chip--1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+              Faturamento ↑
+            </div>
+            <div class="float-chip float-chip--2">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+              Novas parcerias
+            </div>
+            <div class="seal">
+              <svg class="seal__ring" viewBox="0 0 200 200" aria-hidden="true">
+                <defs><path id="circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+                <text><textPath href="#circle">PARCERIAS FECHADAS ✦ PARCERIAS FECHADAS ✦ </textPath></text>
+              </svg>
+              <span class="seal__num">+450</span>
+            </div>
+          </div>
+        </div>
+
+        <a class="scroll-hint" href="#beneficios" aria-label="Rolar para benefícios"><span></span></a>
+      </section>
+
+      <!-- MARQUEE -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>Método comprovado</span><i>✦</i>
+          <span>+450 parcerias fechadas</span><i>✦</i>
+          <span>Aumente seu faturamento</span><i>✦</i>
+          <span>Mais parcerias</span><i>✦</i>
+          <span>Para qualquer nicho</span><i>✦</i>
+          <span>Acesso imediato</span><i>✦</i>
+          <span>Método comprovado</span><i>✦</i>
+          <span>+450 parcerias fechadas</span><i>✦</i>
+          <span>Aumente seu faturamento</span><i>✦</i>
+          <span>Mais parcerias</span><i>✦</i>
+          <span>Para qualquer nicho</span><i>✦</i>
+          <span>Acesso imediato</span><i>✦</i>
+        </div>
+      </div>
+
+      <!-- BENEFÍCIOS -->
+      <section class="section" id="beneficios">
+        <div class="section__head reveal">
+          <span class="eyebrow">O que você leva</span>
+          <h2>Benefícios do <span class="gradient-text">ebook</span></h2>
+          <p>Aproveite o método comprovado e transforme seu Instagram em uma máquina de parcerias!</p>
+        </div>
+
+        <div class="cards">
+          <article class="card reveal" style="--d:0">
+            <div class="card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2Z"/></svg></div>
+            <h3>Método comprovado</h3>
+            <p>O passo a passo que gerou mais de 450 parcerias fechadas.</p>
+          </article>
+          <article class="card reveal" style="--d:1">
+            <div class="card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+            <h3>Aumente seu faturamento</h3>
+            <p>Transforme sua página em uma fonte real de receita.</p>
+          </article>
+          <article class="card reveal" style="--d:2">
+            <div class="card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+            <h3>Mais parcerias</h3>
+            <p>Atraia marcas e feche acordos com mais frequência.</p>
+          </article>
+          <article class="card reveal" style="--d:3">
+            <div class="card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h3>Garantia de satisfação</h3>
+            <p>Compre com tranquilidade e comece hoje mesmo.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- GARANTIA -->
+      <section class="section section--narrow">
+        <div class="guarantee reveal">
+          <div class="guarantee__inner">
+            <div class="guarantee__badge">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 2.1 3.2-.4.9 3.1 2.8 1.6-1 3 1 3-2.8 1.6-.9 3.1-3.2-.4L12 22l-2.4-2.1-3.2.4-.9-3.1-2.8-1.6 1-3-1-3 2.8-1.6.9-3.1 3.2.4L12 2Z"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/></svg>
+            </div>
+            <h2>Garantia de <span class="gradient-text">satisfação</span></h2>
+            <p>Você tem acesso imediato ao conteúdo e pode aplicar o método no seu ritmo, seja qual for o seu nicho.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section section--narrow" id="faq">
+        <div class="section__head reveal">
+          <span class="eyebrow">Dúvidas</span>
+          <h2>Perguntas <span class="gradient-text">frequentes</span></h2>
+        </div>
+
+        <div class="faq">
+          <details class="faq__item reveal" style="--d:0">
+            <summary>O ebook serve para qualquer nicho?<span class="faq__icon"></span></summary>
+            <div class="faq__body"><p>Sim! O método pode ser aplicado em diferentes nichos do Instagram.</p></div>
+          </details>
+          <details class="faq__item reveal" style="--d:1">
+            <summary>Recebo o ebook imediatamente?<span class="faq__icon"></span></summary>
+            <div class="faq__body"><p>Sim, após a compra você será redirecionado para a página de download.</p></div>
+          </details>
+          <details class="faq__item reveal" style="--d:2">
+            <summary>Preciso ter muitos seguidores?<span class="faq__icon"></span></summary>
+            <div class="faq__body"><p>Não, o método funciona mesmo para quem está começando.</p></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- CTA FINAL -->
+      <section class="section section--narrow">
+        <div class="final-cta reveal">
+          <h2>Pronto para fechar a sua <span class="gradient-text">próxima parceria</span>?</h2>
+          <p>Comece agora com o mesmo método que gerou mais de 450 parcerias.</p>
+          <button class="btn btn--gold btn--lg js-checkout magnetic" type="button">
+            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            <span>Quero meu ebook agora!</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer__label">Parceiro</span>
+      <a class="footer__partner" href="https://www.instagram.com/aquieleiria/" target="_blank" rel="noopener">
+        <img src="https://repo-estrelas-leiria.s3.us-east-1.amazonaws.com/patrocinadores/AQUEI-E-LEIRIA.png" alt="Aqui é Leiria" width="148" height="148" loading="lazy"
+             onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+        <span class="footer__fallback" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          Aqui é Leiria
+        </span>
+      </a>
+      <p>© <span id="year">2026</span> Rafael Melo | Todos os direitos reservados</p>
+    </footer>
+
+    <!-- Barra fixa no mobile -->
+    <div class="sticky-cta" id="stickyCta">
+      <div>
+        <strong>450 Parcerias no Instagram</strong>
+        <span>Acesso imediato</span>
+      </div>
+      <button class="btn btn--gold btn--sm js-checkout" type="button"><span>Comprar</span></button>
+    </div>
+  </div>
+
+  <!-- ================= SUCESSO ================= -->
+  <div class="view success" data-view="success" hidden>
+    <main class="success__wrap">
+      <div class="check">
+        <span class="check__pulse"></span>
+        <span class="check__pulse check__pulse--2"></span>
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="check__circle" cx="60" cy="60" r="54"/>
+          <path class="check__mark" d="M36 62l16 16 32-34"/>
+        </svg>
+      </div>
+
+      <h1 class="success__title s-in" style="--d:1">Pagamento <span class="gradient-text">confirmado!</span></h1>
+      <p class="success__lead s-in" style="--d:2">Obrigado pela sua compra!<br>O seu ebook está pronto para download.</p>
+
+      <div class="success__card s-in" style="--d:3">
+        <div class="success__cover">
+          <img src="assets/images/ebook_capa.jpeg" alt="Capa do ebook" width="180" height="270">
+        </div>
+        <h2>Instagram do Zero</h2>
+        <p class="success__by">por Rafael Melo</p>
+        <a class="btn btn--gold btn--lg btn--block btn--pulse"
+           href="https://ebook-poder-decisao.s3.sa-east-1.amazonaws.com/Instagram+do+Zero.pdf"
+           target="_blank" rel="noopener">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
+          <span>Baixar ebook agora</span>
+        </a>
+      </div>
+
+      <p class="success__note s-in" style="--d:4">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        O link de download permanece disponível nesta página.
+      </p>
+
+      <a class="link-home s-in" style="--d:5" href="./">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg>
+        Voltar à página inicial
+      </a>
+    </main>
+  </div>
+
+  <!-- Verificando pagamento -->
+  <div class="loader" id="loader" hidden>
+    <div class="loader__box">
+      <div class="loader__spinner"></div>
+      <p>Verificando seu pagamento…</p>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
